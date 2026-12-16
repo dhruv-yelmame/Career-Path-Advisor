@@ -165,4 +165,32 @@ class TestServiceTest {
         verify(jdbcTemplate).update(contains("UPDATE questions SET test_id = NULL"), eq(1L));
         verify(jdbcTemplate).update(contains("DELETE FROM tests WHERE id = ?"), eq(1L));
     }
+
+    @org.junit.jupiter.api.Test
+    @DisplayName("Should deduplicate question IDs and reject mismatched questionCount on updateTest")
+    void testUpdateTest_QuestionCountValidation() {
+        TestRequest mismatched = TestRequest.builder()
+                .testName("Updated Test")
+                .questionCount(10)
+                .timeLimitMinutes(30)
+                .questionIds(List.of(101L, 102L))
+                .build();
+
+        assertThrows(com.career.exception.BadRequestException.class, () -> testService.updateTest(1L, mismatched));
+
+        TestRequest duplicateIds = TestRequest.builder()
+                .testName("Updated Test")
+                .questionCount(1)
+                .timeLimitMinutes(30)
+                .questionIds(List.of(101L, 101L))
+                .build();
+
+        when(testRepository.findById(1L)).thenReturn(Optional.of(sampleTest));
+        when(questionRepository.findById(101L)).thenReturn(Optional.of(sampleQuestion));
+        when(testRepository.save(any(Test.class))).thenReturn(sampleTest);
+
+        Test updated = testService.updateTest(1L, duplicateIds);
+        assertNotNull(updated);
+        assertEquals(1, updated.getQuestionCount());
+    }
 }

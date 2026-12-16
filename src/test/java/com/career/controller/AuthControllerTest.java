@@ -65,7 +65,7 @@ class AuthControllerTest {
 
         LoginRequest request = LoginRequest.builder()
                 .email("admin@example.com")
-                .password("admin123")
+                .password("test-admin-pass")
                 .build();
 
         ResponseEntity<LoginResponse> response = authController.adminLogin(request);

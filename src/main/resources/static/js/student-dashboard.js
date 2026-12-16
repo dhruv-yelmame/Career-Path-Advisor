@@ -1,14 +1,52 @@
 document.addEventListener("DOMContentLoaded", async () => {
 
     let completedTestIds = new Set();
+    let allCachedTests = [];
+    let currentDashboardFilter = "ALL";
 
     displayCurrentDate();
+    setupDashboardFilterTabs();
 
     // 1. Check for immediate data fetched at login time
     const hadPrefetch = tryApplyPrefetchedData();
 
     // 2. Fetch fresh data in parallel in background or immediately
     await refreshStudentDashboard(!hadPrefetch);
+
+    // Refresh when returning to dashboard via browser back/forward cache
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+            refreshStudentDashboard(false);
+        }
+    });
+
+    function setupDashboardFilterTabs() {
+        const tabsContainer = document.getElementById("dashboardTestFilterTabs");
+        if (!tabsContainer) return;
+
+        tabsContainer.querySelectorAll(".student-tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                currentDashboardFilter = (btn.getAttribute("data-filter") || "ALL").toUpperCase();
+                tabsContainer.querySelectorAll(".student-tab-btn").forEach(b => {
+                    const f = (b.getAttribute("data-filter") || "ALL").toUpperCase();
+                    b.classList.toggle("active", f === currentDashboardFilter);
+                });
+                renderAvailableTests(allCachedTests);
+            });
+        });
+    }
+
+    function isTestActive(test) {
+        if (!test) return false;
+        const val = test.active;
+        if (typeof val === "boolean") return val;
+        if (typeof val === "number") return val === 1;
+        if (typeof val === "string") {
+            const norm = val.trim().toLowerCase();
+            return norm === "true" || norm === "1" || norm === "yes" || norm === "y";
+        }
+        return false;
+    }
 
     function displayCurrentDate() {
         const dateEl = document.getElementById("studentCurrentDate");
@@ -164,6 +202,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             // Update session cache
             try {
                 sessionStorage.setItem("studentDashboardPrefetch", JSON.stringify({
+                    profile: {
+                        id: localStorage.getItem("studentId"),
+                        name: localStorage.getItem("studentName"),
+                        email: localStorage.getItem("studentEmail")
+                    },
                     tests: allTests,
                     attempts: attemptsList,
                     results: resultsList,
@@ -179,6 +222,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function renderDashboardComponents(allTests, attemptsList, resultsList, statsData) {
         completedTestIds.clear();
+        allCachedTests = Array.isArray(allTests) ? allTests : [];
 
         if (Array.isArray(attemptsList)) {
             attemptsList.forEach(id => completedTestIds.add(Number(id)));
@@ -192,11 +236,18 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
         }
 
-        // 1. Total Tests (Available Assessments)
-        const totalTestsCount = statsData && statsData.availableTests != null
-            ? Number(statsData.availableTests)
-            : allTests.length;
+        // 1. Available / Active & Inactive Tests counts
+        const activeTestsCount = allCachedTests.filter(t => isTestActive(t)).length;
+        const inactiveTestsCount = allCachedTests.filter(t => !isTestActive(t)).length;
+        const totalTestsCount = (allCachedTests.length > 0)
+            ? activeTestsCount
+            : (statsData && statsData.availableTests != null ? Number(statsData.availableTests) : 0);
         setText("statTotalTests", String(totalTestsCount));
+
+        const subText = inactiveTestsCount > 0
+            ? `${activeTestsCount} Active • ${inactiveTestsCount} Inactive`
+            : (totalTestsCount === 0 ? "No Active Assessments" : "Active Assessments");
+        setText("statAvailableSub", subText);
 
         // 2. Tests Given & Total Attempts
         const testsGivenCount = statsData && (statsData.completedTests != null || statsData.testsGiven != null)
@@ -283,17 +334,34 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         try {
-            renderAvailableTests(allTests);
+            renderAvailableTests(allCachedTests);
         } catch (err) {
             console.error("Error rendering available tests:", err);
         }
+    }
+
+    function updateDashboardTabCounts(tests) {
+        const list = Array.isArray(tests) ? tests : [];
+        const activeList = list.filter(t => isTestActive(t));
+        const availableList = activeList.filter(t => !completedTestIds.has(Number(t.id)));
+        const completedList = list.filter(t => completedTestIds.has(Number(t.id)));
+        const inactiveList = list.filter(t => !isTestActive(t));
+
+        setText("tabCountAll", String(list.length));
+        setText("tabCountAvailable", String(availableList.length));
+        setText("tabCountActive", String(activeList.length));
+        setText("tabCountCompleted", String(completedList.length));
+        setText("tabCountInactive", String(inactiveList.length));
     }
 
     function renderAvailableTests(tests) {
         const container = document.getElementById("availableTestsContainer");
         if (!container) return;
 
-        if (!tests || tests.length === 0) {
+        const sourceTests = Array.isArray(tests) ? tests : [];
+        updateDashboardTabCounts(sourceTests);
+
+        if (sourceTests.length === 0) {
             container.innerHTML = `
                 <div class="empty-state" style="grid-column: 1 / -1;">
                     <i class="bi bi-file-earmark-x"></i>
@@ -304,18 +372,106 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
         }
 
-        container.innerHTML = tests.map(test => {
-            const isActive = Boolean(test.active);
+        const filtered = sourceTests.filter(test => {
+            const isActive = isTestActive(test);
             const isCompleted = completedTestIds.has(Number(test.id));
 
+            if (currentDashboardFilter === "AVAILABLE") return isActive && !isCompleted;
+            if (currentDashboardFilter === "ACTIVE") return isActive;
+            if (currentDashboardFilter === "COMPLETED") return isCompleted;
+            if (currentDashboardFilter === "INACTIVE") return !isActive;
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            const emptyMessages = {
+                AVAILABLE: {
+                    title: "No New Assessments Available",
+                    desc: "You have already completed all currently active assessments, or none are active right now."
+                },
+                ACTIVE: {
+                    title: "No Active Assessments",
+                    desc: "There are currently no active assessments. Check the Inactive tab or check back later."
+                },
+                COMPLETED: {
+                    title: "No Completed Assessments Yet",
+                    desc: "Start an active assessment to see your completed evaluations here."
+                },
+                INACTIVE: {
+                    title: "No Inactive Assessments",
+                    desc: "All configured assessments are currently active and ready to take."
+                }
+            };
+            const msg = emptyMessages[currentDashboardFilter] || {
+                title: "No Matching Assessments",
+                desc: "No assessments match this filter."
+            };
+            container.innerHTML = `
+                <div class="empty-state" style="grid-column: 1 / -1;">
+                    <i class="bi bi-funnel"></i>
+                    <h3>${escapeHtml(msg.title)}</h3>
+                    <p>${escapeHtml(msg.desc)}</p>
+                </div>
+            `;
+            return;
+        }
+
+        // Order: Available (Active & not completed) -> Active & Completed -> Inactive
+        const sorted = [...filtered].sort((a, b) => {
+            const rank = (t) => {
+                const active = isTestActive(t);
+                const completed = completedTestIds.has(Number(t.id));
+                if (active && !completed) return 0;
+                if (active && completed) return 1;
+                return 2;
+            };
+            return rank(a) - rank(b);
+        });
+
+        container.innerHTML = sorted.map(test => {
+            const isActive = isTestActive(test);
+            const isCompleted = completedTestIds.has(Number(test.id));
+
+            let iconClass = "bi-file-earmark-text";
+            let iconStyle = "";
             let badgeHtml = "";
             let btnHtml = "";
 
-            if (isCompleted) {
+            if (isCompleted && !isActive) {
+                iconClass = "bi-file-earmark-lock";
+                iconStyle = "background: #f1f5f9; color: #64748b;";
                 badgeHtml = `
-                    <span class="badge" style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0;">
-                        <i class="bi bi-check2-circle"></i> Completed
-                    </span>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
+                        <span class="badge" style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0;">
+                            <i class="bi bi-check2-circle"></i> Completed
+                        </span>
+                        <span class="badge badge-danger">
+                            <i class="bi bi-slash-circle"></i> Inactive
+                        </span>
+                    </div>
+                `;
+                btnHtml = `
+                    <div style="display: flex; gap: 8px; width: 100%;">
+                        <a href="student-results.html" class="btn btn-secondary" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; padding: 8px 10px;">
+                            <i class="bi bi-eye"></i> View Result
+                        </a>
+                        <button type="button" class="btn btn-secondary" disabled title="This assessment is currently inactive" style="flex: 1; opacity: 0.65; cursor: not-allowed; border-color: #e2e8f0; font-size: 13px; padding: 8px 10px;">
+                            <i class="bi bi-lock-fill"></i> Inactive
+                        </button>
+                    </div>
+                `;
+            } else if (isCompleted) {
+                iconClass = "bi-file-earmark-check";
+                iconStyle = "background: #ecfdf5; color: #059669;";
+                badgeHtml = `
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
+                        <span class="badge" style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0;">
+                            <i class="bi bi-check2-circle"></i> Completed
+                        </span>
+                        <span class="badge badge-active">
+                            <i class="bi bi-play-circle"></i> Active
+                        </span>
+                    </div>
                 `;
                 btnHtml = `
                     <div style="display: flex; gap: 8px; width: 100%;">
@@ -328,6 +484,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                     </div>
                 `;
             } else if (!isActive) {
+                iconClass = "bi-file-earmark-lock";
+                iconStyle = "background: #f1f5f9; color: #94a3b8;";
                 badgeHtml = `
                     <span class="badge badge-danger">
                         <i class="bi bi-slash-circle"></i> Inactive
@@ -341,7 +499,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             } else {
                 badgeHtml = `
                     <span class="badge badge-active">
-                        <i class="bi bi-play-circle"></i> Active
+                        <i class="bi bi-play-circle"></i> Available
                     </span>
                 `;
                 btnHtml = `
@@ -352,11 +510,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
 
             return `
-            <div class="student-card">
+            <div class="student-card" style="${!isActive ? 'opacity: 0.85; background: #fafbfc;' : ''}">
                 <div>
                     <div class="student-card-header">
-                        <div class="student-card-icon" style="${isCompleted ? 'background: #ecfdf5; color: #059669;' : (!isActive ? 'background: #f1f5f9; color: #94a3b8;' : '')}">
-                            <i class="bi ${isCompleted ? 'bi-file-earmark-check' : (!isActive ? 'bi-file-earmark-lock' : 'bi-file-earmark-text')}"></i>
+                        <div class="student-card-icon" style="${iconStyle}">
+                            <i class="bi ${iconClass}"></i>
                         </div>
                         ${badgeHtml}
                     </div>
@@ -489,8 +647,55 @@ document.addEventListener("DOMContentLoaded", async () => {
         return String(cat).replace(/_/g, " ").toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
     }
 
-    function startTest(testId) {
+    async function startTest(testId) {
         if (!testId) return;
+
+        const targetTest = allCachedTests.find(t => Number(t.id) === Number(testId));
+        if (targetTest && !isTestActive(targetTest)) {
+            if (window.AppToast) {
+                window.AppToast.warning("This assessment is currently inactive and cannot be started.");
+            }
+            return;
+        }
+
+        const token = localStorage.getItem("studentToken") || localStorage.getItem("token");
+        if (!token) {
+            window.location.href = "/student-login.html";
+            return;
+        }
+
+        const studentId = getStudentId();
+        try {
+            const url = studentId
+                ? `/api/student/tests/${encodeURIComponent(testId)}/can-attempt?studentId=${encodeURIComponent(studentId)}`
+                : `/api/student/tests/${encodeURIComponent(testId)}/can-attempt`;
+
+            const canRes = await fetch(url, {
+                headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+            });
+
+            if (canRes.ok) {
+                const canAttempt = await canRes.json();
+                if (!canAttempt) {
+                    if (targetTest) {
+                        targetTest.active = false;
+                    }
+                    const activeCount = allCachedTests.filter(t => isTestActive(t)).length;
+                    const inactiveCount = allCachedTests.filter(t => !isTestActive(t)).length;
+                    setText("statTotalTests", String(activeCount));
+                    setText("statAvailableSub", inactiveCount > 0 ? `${activeCount} Active • ${inactiveCount} Inactive` : "Active Assessments");
+                    renderAvailableTests(allCachedTests);
+
+                    if (window.AppToast) {
+                        window.AppToast.warning("This assessment is currently inactive and cannot be started.");
+                    }
+                    return;
+                }
+            }
+        } catch (e) {
+            console.warn("Could not verify test availability before starting:", e);
+        }
+
         try {
             const docEl = document.documentElement;
             if (docEl.requestFullscreen) {

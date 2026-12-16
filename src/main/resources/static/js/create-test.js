@@ -121,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     loadExistingTest()
                 ]);
                 renderQuestions();
-                updateSelectedCount();
+                updateSelectedCount(false);
             } else {
                 await loadQuestions();
             }
@@ -463,32 +463,40 @@ document.addEventListener("DOMContentLoaded", () => {
                 } else {
                     selectedQuestionIds = selectedQuestionIds.filter(id => id !== qId);
                 }
-                updateSelectedCount();
+                updateSelectedCount(true);
             });
 
             questionList.appendChild(item);
         });
 
-        updateSelectedCount();
+        updateSelectedCount(false);
     }
 
     function selectAllQuestions() {
-        selectedQuestionIds = questions.map(q => Number(q.id)).filter(id => !Number.isNaN(id));
+        selectedQuestionIds = [...new Set(questions.map(q => Number(q.id)).filter(id => !Number.isNaN(id)))];
         const checkboxes = questionList?.querySelectorAll('input[name="questionIds"]');
         checkboxes?.forEach(cb => { cb.checked = true; });
-        updateSelectedCount();
+        updateSelectedCount(true);
     }
 
     function clearAllQuestions() {
         selectedQuestionIds = [];
         const checkboxes = questionList?.querySelectorAll('input[name="questionIds"]');
         checkboxes?.forEach(cb => { cb.checked = false; });
-        updateSelectedCount();
+        updateSelectedCount(true);
     }
 
-    function updateSelectedCount() {
+    function updateSelectedCount(syncQuestionCount = false) {
+        const uniqueSelected = [...new Set(selectedQuestionIds.map(id => Number(id)).filter(id => !Number.isNaN(id)))];
+        selectedQuestionIds = uniqueSelected;
         if (selectedCount) {
-            selectedCount.textContent = selectedQuestionIds.length;
+            selectedCount.textContent = uniqueSelected.length;
+        }
+        if (syncQuestionCount) {
+            const qcInput = document.getElementById("questionCount");
+            if (qcInput) {
+                qcInput.value = uniqueSelected.length > 0 ? String(uniqueSelected.length) : "";
+            }
         }
     }
 
@@ -529,8 +537,11 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        if (questionCount > questionIds.length) {
-            showMessage("Question count cannot exceed the number of selected questions.", "error");
+        if (questionCount !== questionIds.length) {
+            showMessage(
+                `Question count (${questionCount}) must match the number of selected questions (${questionIds.length}).`,
+                "error"
+            );
             return;
         }
 
@@ -570,8 +581,17 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             if (!response.ok) {
+                let errorMsg = isEditMode ? "Unable to update test." : "Unable to create test.";
                 const responseText = await response.text();
-                throw new Error(responseText || (isEditMode ? "Unable to update test." : "Unable to create test."));
+                if (responseText) {
+                    try {
+                        const errJson = JSON.parse(responseText);
+                        errorMsg = errJson.message || errJson.error || errorMsg;
+                    } catch (_) {
+                        errorMsg = responseText;
+                    }
+                }
+                throw new Error(errorMsg);
             }
 
             showMessage(
@@ -1014,17 +1034,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 selectedQuestionIds.push(qId);
             }
 
-            // Sync questionCount if less than selected
-            const qcInput = document.getElementById("questionCount");
-            if (qcInput) {
-                const curVal = Number(qcInput.value || 0);
-                if (curVal < selectedQuestionIds.length) {
-                    qcInput.value = selectedQuestionIds.length;
-                }
-            }
-
             renderQuestions();
-            updateSelectedCount();
+            updateSelectedCount(true);
             closeQuestionModal();
             resetModalNormalForm();
 
@@ -1462,16 +1473,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
 
-            const qcInput = document.getElementById("questionCount");
-            if (qcInput) {
-                const curVal = Number(qcInput.value || 0);
-                if (curVal < selectedQuestionIds.length) {
-                    qcInput.value = selectedQuestionIds.length;
-                }
-            }
-
             renderQuestions();
-            updateSelectedCount();
+            updateSelectedCount(true);
             closeQuestionModal();
             resetModalCsvState();
 

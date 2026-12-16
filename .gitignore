@@ -1,22 +1,54 @@
-HELP.md
+# Environment & Secret Files
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.crt
+*.cer
+secrets/
+
+# Build & Maven Outputs
 target/
-logs/
-*.log
+build/
+dist/
+out/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+!**/src/main/**/build/
+!**/src/test/**/build/
 
-### STS ###
+# Logs & Temp Files
+logs/
+*.log
+*.log.*
+*.tmp
+*.bak
+*.swp
+HELP.md
+
+# OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+### STS / Eclipse ###
 .apt_generated
 .classpath
 .factorypath
 .project
-.settings
+.settings/
 .springBeans
 .sts4-cache
 
 ### IntelliJ IDEA ###
-.idea
+.idea/
 *.iws
 *.iml
 *.ipr
@@ -24,12 +56,8 @@ logs/
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
-/dist/
 /nbdist/
 /.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
 
 ### VS Code ###
 .vscode/

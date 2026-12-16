@@ -353,15 +353,15 @@
             <!-- 3 STAT CARDS: COUNT OF ALL TESTS, COUNT OF TESTS GIVEN, CAREER MATCH -->
             <div class="student-stats-row">
 
-                <!-- CARD 1: TOTAL TESTS -->
+                <!-- CARD 1: AVAILABLE TESTS -->
                 <div class="stat-card-custom">
                     <div class="stat-icon-circle blue">
                         <i class="bi bi-journal-text"></i>
                     </div>
                     <div class="stat-content-text">
-                        <span class="label">Total Tests</span>
+                        <span class="label">Available Tests</span>
                         <strong class="val" id="statTotalTests">0</strong>
-                        <span class="sub">Available Assessments</span>
+                        <span class="sub" id="statAvailableSub">Active Assessments</span>
                     </div>
                 </div>
 
@@ -424,6 +424,65 @@
                     <a href="career-paths-student.html" class="btn-banner-outline">
                         <i class="bi bi-compass"></i> Explore Careers
                     </a>
+                </div>
+            </div>
+
+            <!-- AVAILABLE ASSESSMENTS SECTION -->
+            <div class="panel" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; margin-bottom: 26px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 14px;">
+                    <div>
+                        <small style="font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #2563eb; text-transform: uppercase; display: block;">ASSESSMENTS</small>
+                        <h2 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 2px 0 0 0;">Available &amp; Scheduled Assessments</h2>
+                    </div>
+                    <a href="take-assessment.html" class="btn btn-secondary" style="font-size: 13px; height: 38px;">
+                        View All Assessments <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <!-- STATUS FILTER TABS -->
+                <div id="dashboardTestFilterTabs" class="student-tabs-nav" style="flex-wrap: wrap; width: 100%; max-width: fit-content;">
+                    <button type="button" class="student-tab-btn active" data-filter="ALL">
+                        <i class="bi bi-grid"></i> All <span class="badge" id="tabCountAll" style="background: rgba(15,23,42,0.08); color: inherit; padding: 2px 7px;">0</span>
+                    </button>
+                    <button type="button" class="student-tab-btn" data-filter="AVAILABLE">
+                        <i class="bi bi-lightning-charge"></i> Available <span class="badge" id="tabCountAvailable" style="background: rgba(15,23,42,0.08); color: inherit; padding: 2px 7px;">0</span>
+                    </button>
+                    <button type="button" class="student-tab-btn" data-filter="ACTIVE">
+                        <i class="bi bi-play-circle"></i> Active <span class="badge" id="tabCountActive" style="background: rgba(15,23,42,0.08); color: inherit; padding: 2px 7px;">0</span>
+                    </button>
+                    <button type="button" class="student-tab-btn" data-filter="COMPLETED">
+                        <i class="bi bi-check2-circle"></i> Completed <span class="badge" id="tabCountCompleted" style="background: rgba(15,23,42,0.08); color: inherit; padding: 2px 7px;">0</span>
+                    </button>
+                    <button type="button" class="student-tab-btn" data-filter="INACTIVE">
+                        <i class="bi bi-slash-circle"></i> Inactive <span class="badge" id="tabCountInactive" style="background: rgba(15,23,42,0.08); color: inherit; padding: 2px 7px;">0</span>
+                    </button>
+                </div>
+
+                <div id="availableTestsContainer" class="cards-grid">
+                    <div class="loading" style="grid-column: 1 / -1;">
+                        <i class="bi bi-arrow-repeat"></i>
+                        <p>Loading available assessments...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LATEST CAREER RECOMMENDATION -->
+            <div class="panel" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; margin-bottom: 26px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 14px;">
+                    <div>
+                        <small style="font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #2563eb; text-transform: uppercase; display: block;">CAREER INTELLIGENCE</small>
+                        <h2 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 2px 0 0 0;">Latest Career Recommendation</h2>
+                    </div>
+                    <a href="student-results.html" class="btn btn-secondary" style="font-size: 13px; height: 38px;">
+                        Result History <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div id="latestResultContainer">
+                    <div class="loading">
+                        <i class="bi bi-arrow-repeat"></i>
+                        <p>Loading latest recommendation...</p>
+                    </div>
                 </div>
             </div>
 

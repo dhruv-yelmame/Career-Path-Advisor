@@ -19,7 +19,7 @@ public class JwtService {
 
     private static final Logger log = LoggerFactory.getLogger(JwtService.class);
 
-    @Value("${app.jwt.secret:CareerPathAdviserSecretKeyForJwtAuthentication2026SuperSecureKeyWithSufficientLength}")
+    @Value("${app.jwt.secret}")
     private String secretKeyString;
 
     @Value("${app.jwt.expiration-ms:86400000}")
@@ -29,6 +29,11 @@ public class JwtService {
 
     @PostConstruct
     public void init() {
+        if (secretKeyString == null || secretKeyString.isBlank()
+                || secretKeyString.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException(
+                    "JWT_SECRET (app.jwt.secret) must be configured via environment variable and be at least 32 characters long.");
+        }
         this.key = Keys.hmacShaKeyFor(secretKeyString.getBytes(StandardCharsets.UTF_8));
     }
 

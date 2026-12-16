@@ -138,6 +138,8 @@ public class StudentProfileController {
 		}
 
 		long availableTests = testRepository.countByActiveTrue();
+		long inactiveTests = testRepository.countByActiveFalse();
+		long totalTests = testRepository.count();
 		long attemptedTests = resolvedId != null ? testAttemptRepository.countByStudentId(resolvedId) : 0;
 		long completedTests = resolvedId != null
 				? testAttemptRepository.countByStudentIdAndStatus(resolvedId, com.career.entity.AttemptStatus.COMPLETED)
@@ -147,6 +149,9 @@ public class StudentProfileController {
 
 		Map<String, Object> stats = new HashMap<>();
 		stats.put("availableTests", availableTests);
+		stats.put("activeTests", availableTests);
+		stats.put("inactiveTests", inactiveTests);
+		stats.put("totalTests", totalTests);
 		stats.put("attemptedTests", attemptedTests);
 		stats.put("totalAttempts", attemptedTests);
 		stats.put("completedTests", completedTests);

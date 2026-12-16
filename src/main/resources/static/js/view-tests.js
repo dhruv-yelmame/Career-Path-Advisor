@@ -169,7 +169,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const token = getToken();
         if (!token) return;
 
-        const endpoint = test.active
+        const currentlyActive = isActive(test);
+        const endpoint = currentlyActive
             ? `/api/admin/tests/${test.id}/deactivate`
             : `/api/admin/tests/${test.id}/activate`;
 
@@ -181,7 +182,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!res.ok) throw new Error("Could not update test status");
 
-            test.active = !test.active;
+            let updated = null;
+            try {
+                updated = await res.json();
+            } catch (_) {}
+
+            test.active = updated && typeof updated.active === "boolean"
+                ? updated.active
+                : !currentlyActive;
             if (window.AppToast) {
                 window.AppToast.success(`Test is now ${test.active ? "Active" : "Inactive"}`);
             }

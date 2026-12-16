@@ -59,7 +59,7 @@ public class TestServiceImpl implements TestService {
     @CacheEvict(value = CacheConfig.CACHE_TESTS, allEntries = true)
     public Test createTest(TestRequest request) {
         log.info("Creating test: {}", request.getTestName());
-        validateTestRequest(request);
+        List<Long> uniqueQuestionIds = normalizeAndValidateTestRequest(request);
 
         Test test = Test.builder()
                 .testName(request.getTestName().trim())
@@ -71,7 +71,7 @@ public class TestServiceImpl implements TestService {
                 .build();
 
         Test savedTest = testRepository.save(test);
-        saveTestQuestions(savedTest, request.getQuestionIds());
+        saveTestQuestions(savedTest, uniqueQuestionIds);
         log.info("Test created with ID: {}", savedTest.getId());
         return savedTest;
     }
@@ -125,7 +125,7 @@ public class TestServiceImpl implements TestService {
     @CacheEvict(value = CacheConfig.CACHE_TESTS, allEntries = true)
     public Test updateTest(Long id, TestRequest request) {
         log.info("Updating test ID: {}", id);
-        validateTestRequest(request);
+        List<Long> uniqueQuestionIds = normalizeAndValidateTestRequest(request);
         Test test = getTestById(id);
 
         test.setTestName(request.getTestName().trim());
@@ -144,7 +144,7 @@ public class TestServiceImpl implements TestService {
         testQuestionRepository.deleteByTestId(id);
         testQuestionRepository.flush();
 
-        saveTestQuestions(test, request.getQuestionIds());
+        saveTestQuestions(test, uniqueQuestionIds);
 
         Test updated = testRepository.save(test);
         log.info("Test ID {} updated successfully", id);
@@ -296,8 +296,8 @@ public class TestServiceImpl implements TestService {
                 .description(test.getDescription())
                 .questionCount(test.getQuestionCount())
                 .timeLimitMinutes(test.getTimeLimitMinutes())
-                .active(test.getActive())
-                .randomQuestions(test.getRandomQuestions())
+                .active(Boolean.TRUE.equals(test.getActive()))
+                .randomQuestions(Boolean.TRUE.equals(test.getRandomQuestions()))
                 .createdAt(test.getCreatedAt())
                 .studentCount(count)
                 .maximumScore(maxScore)
@@ -305,7 +305,7 @@ public class TestServiceImpl implements TestService {
                 .build();
     }
 
-    private void validateTestRequest(TestRequest request) {
+    private List<Long> normalizeAndValidateTestRequest(TestRequest request) {
         if (request == null) {
             throw new BadRequestException("Test request is required");
         }
@@ -321,10 +321,18 @@ public class TestServiceImpl implements TestService {
         if (request.getQuestionIds() == null || request.getQuestionIds().isEmpty()) {
             throw new BadRequestException("Please select questions for the test");
         }
-        if (request.getQuestionCount() != request.getQuestionIds().size()) {
-            throw new BadRequestException("Selected questions (" + request.getQuestionIds().size() +
+        List<Long> uniqueIds = request.getQuestionIds().stream()
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+        if (uniqueIds.isEmpty()) {
+            throw new BadRequestException("Please select questions for the test");
+        }
+        if (request.getQuestionCount().intValue() != uniqueIds.size()) {
+            throw new BadRequestException("Selected questions (" + uniqueIds.size() +
                     ") must match question count (" + request.getQuestionCount() + ")");
         }
+        return uniqueIds;
     }
 
     private void saveTestQuestions(Test test, List<Long> questionIds) {

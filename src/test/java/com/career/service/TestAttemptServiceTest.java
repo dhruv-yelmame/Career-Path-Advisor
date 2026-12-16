@@ -440,4 +440,22 @@ class TestAttemptServiceTest {
         // Verify AssessmentAnswer records were saved
         verify(assessmentAnswerRepository, times(2)).save(any(AssessmentAnswer.class));
     }
+
+    @org.junit.jupiter.api.Test
+    @DisplayName("canAttemptTest should return true only when test exists and is active")
+    void testCanAttemptTest_ActiveAndInactive() {
+        com.career.entity.Test inactiveTest = com.career.entity.Test.builder()
+                .id(11L)
+                .testName("Inactive Test")
+                .active(false)
+                .build();
+
+        when(testRepository.findById(10L)).thenReturn(Optional.of(testEntity));
+        when(testRepository.findById(11L)).thenReturn(Optional.of(inactiveTest));
+        when(testRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertTrue(testAttemptService.canAttemptTest(1L, 10L));
+        assertFalse(testAttemptService.canAttemptTest(1L, 11L));
+        assertFalse(testAttemptService.canAttemptTest(1L, 99L));
+    }
 }

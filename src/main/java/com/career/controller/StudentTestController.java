@@ -1,6 +1,7 @@
 package com.career.controller;
 
 import com.career.dto.*;
+import com.career.entity.AttemptStatus;
 import com.career.entity.QuestionOption;
 import com.career.entity.TestAttempt;
 import com.career.entity.TestQuestion;
@@ -97,6 +98,8 @@ public class StudentTestController {
             if (studentId != null) {
                 List<Long> completedIds = testAttemptRepository.findByStudentIdOrderByStartedAtDesc(studentId)
                         .stream()
+                        .filter(ta -> ta.getTest() != null &&
+                                (ta.getStatus() == AttemptStatus.COMPLETED || ta.getStatus() == AttemptStatus.AUTO_SUBMITTED))
                         .map(ta -> ta.getTest().getId())
                         .distinct()
                         .collect(Collectors.toList());

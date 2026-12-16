@@ -16,6 +16,8 @@ public interface TestRepository extends JpaRepository<Test, Long> {
 
     long countByActiveTrue();
 
+    long countByActiveFalse();
+
     List<Test> findByOrderByCreatedAtDesc();
 
     Page<Test> findByActiveTrue(Pageable pageable);

@@ -129,6 +129,18 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    function isTestActive(test) {
+        if (!test) return false;
+        const val = test.active;
+        if (typeof val === "boolean") return val;
+        if (typeof val === "number") return val === 1;
+        if (typeof val === "string") {
+            const norm = val.trim().toLowerCase();
+            return norm === "true" || norm === "1" || norm === "yes" || norm === "y";
+        }
+        return false;
+    }
+
     function filterAndRender() {
         if (!container) return;
 
@@ -140,11 +152,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 (t.testName || "").toLowerCase().includes(query) ||
                 (t.description || "").toLowerCase().includes(query);
 
+            const isActive = isTestActive(t);
             const isCompleted = completedTestIds.has(Number(t.id));
 
             let matchesStatus = true;
-            if (statusVal === "ACTIVE") matchesStatus = Boolean(t.active) && !isCompleted;
-            else if (statusVal === "INACTIVE") matchesStatus = !t.active;
+            if (statusVal === "AVAILABLE") matchesStatus = isActive && !isCompleted;
+            else if (statusVal === "ACTIVE") matchesStatus = isActive;
+            else if (statusVal === "INACTIVE") matchesStatus = !isActive;
             else if (statusVal === "COMPLETED") matchesStatus = isCompleted;
 
             return matchesQuery && matchesStatus;
@@ -160,24 +174,67 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (emptyState) emptyState.hidden = true;
 
-        filtered.forEach(test => {
-            const isActive = Boolean(test.active);
+        const sorted = [...filtered].sort((a, b) => {
+            const rank = (t) => {
+                const active = isTestActive(t);
+                const completed = completedTestIds.has(Number(t.id));
+                if (active && !completed) return 0;
+                if (active && completed) return 1;
+                return 2;
+            };
+            return rank(a) - rank(b);
+        });
+
+        sorted.forEach(test => {
+            const isActive = isTestActive(test);
             const isCompleted = completedTestIds.has(Number(test.id));
             const card = document.createElement("div");
             card.className = "student-card";
+            if (!isActive) {
+                card.style.opacity = "0.85";
+                card.style.background = "#fafbfc";
+            }
 
             let headerIconClass = "bi-file-earmark-text";
             let headerIconStyle = "";
             let badgeHtml = "";
             let actionBtnHtml = "";
 
-            if (isCompleted) {
+            if (isCompleted && !isActive) {
+                headerIconClass = "bi-file-earmark-lock";
+                headerIconStyle = "background: #f1f5f9; color: #64748b;";
+                badgeHtml = `
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
+                        <span class="badge" style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0;">
+                            <i class="bi bi-check2-circle"></i> Completed
+                        </span>
+                        <span class="badge badge-danger">
+                            <i class="bi bi-slash-circle"></i> Inactive
+                        </span>
+                    </div>
+                `;
+                actionBtnHtml = `
+                    <div style="display: flex; gap: 8px; width: 100%;">
+                        <a href="student-results.html" class="btn btn-secondary" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; padding: 8px 10px;">
+                            <i class="bi bi-eye"></i> View Result
+                        </a>
+                        <button type="button" class="btn btn-secondary" disabled title="This assessment is currently inactive" style="flex: 1; opacity: 0.65; cursor: not-allowed; border-color: #e2e8f0; font-size: 13px; padding: 8px 10px;">
+                            <i class="bi bi-lock-fill"></i> Inactive
+                        </button>
+                    </div>
+                `;
+            } else if (isCompleted) {
                 headerIconClass = "bi-file-earmark-check";
                 headerIconStyle = "background: #ecfdf5; color: #059669;";
                 badgeHtml = `
-                    <span class="badge" style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0;">
-                        <i class="bi bi-check2-circle"></i> Completed
-                    </span>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
+                        <span class="badge" style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0;">
+                            <i class="bi bi-check2-circle"></i> Completed
+                        </span>
+                        <span class="badge badge-active">
+                            <i class="bi bi-play-circle"></i> Active
+                        </span>
+                    </div>
                 `;
                 actionBtnHtml = `
                     <div style="display: flex; gap: 8px; width: 100%;">
@@ -205,7 +262,7 @@ document.addEventListener("DOMContentLoaded", function () {
             } else {
                 badgeHtml = `
                     <span class="badge badge-active">
-                        <i class="bi bi-play-circle"></i> Active
+                        <i class="bi bi-play-circle"></i> Available
                     </span>
                 `;
                 actionBtnHtml = `
@@ -251,6 +308,14 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function startTest(testId) {
+        const targetTest = allTests.find(t => Number(t.id) === Number(testId));
+        if (targetTest && !isTestActive(targetTest)) {
+            if (window.AppToast) {
+                window.AppToast.warning("This assessment is currently inactive and cannot be started.");
+            }
+            return;
+        }
+
         const token = localStorage.getItem("studentToken") || localStorage.getItem("token");
         const studentId = getStudentId();
 
@@ -260,19 +325,25 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         try {
-            if (studentId) {
-                const canRes = await fetch(`/api/student/tests/${testId}/can-attempt?studentId=${studentId}`, {
-                    headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
-                });
+            const canUrl = studentId
+                ? `/api/student/tests/${encodeURIComponent(testId)}/can-attempt?studentId=${encodeURIComponent(studentId)}`
+                : `/api/student/tests/${encodeURIComponent(testId)}/can-attempt`;
 
-                if (canRes.ok) {
-                    const canAttempt = await canRes.json();
-                    if (!canAttempt) {
-                        if (window.AppToast) {
-                            window.AppToast.warning("You have already completed this test or it is inactive.");
-                        }
-                        return;
+            const canRes = await fetch(canUrl, {
+                headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+            });
+
+            if (canRes.ok) {
+                const canAttempt = await canRes.json();
+                if (!canAttempt) {
+                    if (targetTest) {
+                        targetTest.active = false;
+                        filterAndRender();
                     }
+                    if (window.AppToast) {
+                        window.AppToast.warning("This assessment is currently inactive and cannot be started.");
+                    }
+                    return;
                 }
             }
 
@@ -288,15 +359,10 @@ document.addEventListener("DOMContentLoaded", function () {
             window.location.href = `student-test.html?testId=${testId}`;
 
         } catch (e) {
-            try {
-                const docEl = document.documentElement;
-                if (docEl.requestFullscreen) {
-                    docEl.requestFullscreen().catch(() => {});
-                } else if (docEl.webkitRequestFullscreen) {
-                    docEl.webkitRequestFullscreen().catch(() => {});
-                }
-            } catch (fsErr) {}
-            window.location.href = `student-test.html?testId=${testId}`;
+            console.warn("Could not verify test eligibility:", e);
+            if (window.AppToast) {
+                window.AppToast.error("Unable to verify assessment availability. Please try again.");
+            }
         }
     }
 
