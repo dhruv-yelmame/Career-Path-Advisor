@@ -270,6 +270,7 @@
     // AppToast API
     window.AppToast = {
         show: function (message, type = 'info', title = '', duration = 4000) {
+            if (type === 'success') return;
             injectStyles();
             const container = getToastContainer();
 
@@ -318,9 +319,7 @@
             }
         },
 
-        success: function (message, title = 'Success', duration = 4000) {
-            this.show(message, 'success', title, duration);
-        },
+        success: function () {},
 
         error: function (message, title = 'Error', duration = 5000) {
             this.show(message, 'error', title, duration);
@@ -396,6 +395,83 @@
                     if (e.target === backdrop) close(false);
                 });
             });
+        }
+    };
+
+    // Shared lightweight utilities used across page scripts
+    window.AppUtils = {
+        escapeHtml(value) {
+            if (value == null) return '';
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        },
+        setText(id, value) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = value ?? '';
+        },
+        formatCategory(cat) {
+            if (!cat) return '';
+            return String(cat).replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (l) => l.toUpperCase());
+        },
+        getStudentId() {
+            const raw = localStorage.getItem('studentUser') || localStorage.getItem('user');
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.id || parsed.userId) return parsed.id || parsed.userId;
+                } catch {}
+            }
+            return localStorage.getItem('studentId') || localStorage.getItem('userId') || null;
+        },
+        getAuthHeaders(hasBody = false) {
+            const headers = typeof window.authHeaders === 'function'
+                ? Object.assign({}, window.authHeaders())
+                : { 'Accept': 'application/json' };
+            if (!headers['Authorization']) {
+                const token = localStorage.getItem('adminToken') || localStorage.getItem('studentToken') || localStorage.getItem('token');
+                if (token) headers['Authorization'] = 'Bearer ' + token;
+            }
+            if (hasBody && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+            return headers;
+        },
+        detectDomainCategory(text) {
+            if (!text) return 'GENERAL';
+            const lower = text.toLowerCase();
+            if (lower.includes('sql') && (lower.includes('data') || lower.includes('analytics'))) return 'DATA_SCIENCE';
+            const rules = [
+                ['DATA_SCIENCE', ['data science', 'dataset', 'pandas', 'dataframe', 'numpy', 'csv', 'standard deviation', 'median', 'mode', 'mean of', 'data cleaning', 'missing value', 'data visualization', 'eda', 'skewed']],
+                ['AI_MACHINE_LEARNING', ['machine learning', 'supervised learning', 'unsupervised learning', 'deep learning', 'neural network', 'svm', 'overfitting', 'transformer', 'nlp', 'clustering']],
+                ['WEB_DEVELOPMENT', ['react', 'html', 'css', 'flexbox', 'cors', 'useeffect', 'web development', 'javascript']],
+                ['CYBER_SECURITY', ['cyber', 'phishing', 'sql injection', 'firewall', 'penetration testing', 'encryption']],
+                ['CLOUD_COMPUTING', ['cloud', 'aws', 'azure', 's3', 'serverless', 'iaas']],
+                ['DEVOPS_ENGINEERING', ['devops', 'ci/cd', 'kubernetes', 'docker', 'terraform']],
+                ['MOBILE_DEVELOPMENT', ['mobile', 'flutter', 'android', 'ios', 'swift', 'kotlin']],
+                ['NETWORK_ENGINEERING', ['cisco', 'ccna', 'subnet mask', 'ospf', 'bgp', 'wireshark', 'packet analyzer', 'three-way handshake']],
+                ['BUSINESS_INTELLIGENCE', ['power bi', 'dax', 'tableau', 'star schema', 'snowflake schema', 'business intelligence', 'etl']],
+                ['BIG_DATA', ['big data', 'spark', 'hadoop', 'kafka', 'airflow', 'data lake', 'databricks', 'data engineering']],
+                ['UI_UX_DESIGN', ['ui/ux', 'figma', 'wireframe', 'prototyp', 'usability', 'user experience', 'design system']],
+                ['BLOCKCHAIN', ['blockchain', 'solidity', 'smart contract', 'ethereum', 'web3', 'dapp']],
+                ['GAME_DEVELOPMENT', ['unity', 'unreal', 'game engine', 'gameplay', 'shader', 'blender']],
+                ['ROBOTICS_AI', ['robotics', 'ros 2', 'ros2', 'robot operating system', 'slam', 'lidar']],
+                ['IOT_EMBEDDED', ['iot', 'embedded', 'microcontroller', 'arduino', 'raspberry pi', 'esp32', 'rtos', 'mqtt']],
+                ['QA_AUTOMATION', ['selenium', 'cypress', 'playwright', 'test automation', 'istqb', 'jmeter', 'unit test', 'regression test']],
+                ['PRODUCT_MANAGEMENT', ['product manager', 'product roadmap', 'agile', 'scrum', 'user story', 'sprint backlog']],
+                ['BUSINESS_MANAGEMENT', ['consulting', 'swot', 'porter', 'business strategy', 'mckinsey']],
+                ['MARKETING', ['seo', 'sem', 'google ads', 'digital marketing', 'conversion rate', 'funnel']],
+                ['FINANCE', ['financial analysis', 'investment banking', 'dcf', 'valuation', 'equity research', 'cfa', 'balance sheet']],
+                ['HEALTHCARE', ['health informatics', 'ehr', 'hipaa', 'fhir', 'clinical data', 'biomedical']],
+                ['HUMAN_RESOURCES', ['human resources', 'talent acquisition', 'recruiting', 'hr analytics', 'employee relations']],
+                ['PERSONAL', ['executive coaching', 'emotional intelligence', 'leadership development', 'active listening']],
+                ['SOFTWARE_ENGINEERING', ['dependency injection', 'solid', 'design pattern', 'binary search tree', 'software engineering', 'oop', 'java', 'spring boot', 'multithreading', 'operating system', 'data structure', 'algorithm']]
+            ];
+            for (const [domain, keywords] of rules) {
+                if (keywords.some((k) => lower.includes(k))) return domain;
+            }
+            return 'GENERAL';
         }
     };
 

@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", async () => {
+    const { setText, escapeHtml } = window.AppUtils;
 
     const params = new URLSearchParams(window.location.search);
     const testId = params.get("testId") || params.get("id");
@@ -257,13 +258,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const qId = item.questionId || item.id || item.question?.id;
         const qText = item.questionText || item.question?.questionText || "Question";
-        const cat = item.category || item.question?.category || "Assessment MCQ";
-        const formattedType = cat.replace(/_/g, " ");
 
         const qMarks = item.marks || item.question?.marks || 10;
         setText("questionNumber", `Question ${currentIndex + 1}`);
         setText("questionText", qText);
-        setText("questionType", formattedType);
         setText("questionProgress", `Question ${currentIndex + 1} of ${questions.length}`);
         setText("paletteCounter", `${currentIndex + 1} / ${questions.length}`);
         setText("questionMarksText", `${qMarks} Mark${qMarks !== 1 ? 's' : ''}`);
@@ -619,10 +617,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             clearInterval(timerInterval);
             isExamTerminated = true;
-
-            if (window.AppToast) {
-                window.AppToast.success("Assessment submitted successfully! Generating career report...");
-            }
 
             const resId = data.resultId || data.id || "";
             setTimeout(() => {
@@ -1066,14 +1060,4 @@ document.addEventListener("DOMContentLoaded", async () => {
         return data?.message || data?.error || "An error occurred.";
     }
 
-    function setText(id, text) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = text;
-    }
-
-    function escapeHtml(str) {
-        const div = document.createElement("div");
-        div.textContent = str ?? "";
-        return div.innerHTML;
-    }
 });

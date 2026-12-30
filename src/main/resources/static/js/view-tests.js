@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const setText = (id, value) => window.AppUtils.setText(id, value ?? 0);
+    const { escapeHtml } = window.AppUtils;
 
     const container = document.getElementById("testsContainer");
     const searchInput = document.getElementById("testSearch");
@@ -190,9 +192,6 @@ document.addEventListener("DOMContentLoaded", () => {
             test.active = updated && typeof updated.active === "boolean"
                 ? updated.active
                 : !currentlyActive;
-            if (window.AppToast) {
-                window.AppToast.success(`Test is now ${test.active ? "Active" : "Inactive"}`);
-            }
             updateStats();
             renderTests();
         } catch (e) {
@@ -243,10 +242,6 @@ document.addEventListener("DOMContentLoaded", () => {
             tests = tests.filter(test => Number(test.id) !== Number(id));
             updateStats();
             renderTests();
-
-            if (window.AppToast) {
-                window.AppToast.success("Test deleted successfully.");
-            }
 
         } catch (error) {
             console.error("Delete test error:", error);
@@ -300,14 +295,4 @@ document.addEventListener("DOMContentLoaded", () => {
         return localStorage.getItem("token") || localStorage.getItem("adminToken");
     }
 
-    function setText(id, value) {
-        const element = document.getElementById(id);
-        if (element) element.textContent = value ?? 0;
-    }
-
-    function escapeHtml(value) {
-        const div = document.createElement("div");
-        div.textContent = value ?? "";
-        return div.innerHTML;
-    }
 });

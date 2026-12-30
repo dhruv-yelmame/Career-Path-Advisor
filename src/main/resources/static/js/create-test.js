@@ -1,4 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const formatCategory = (cat) => window.AppUtils.formatCategory(cat) || "General";
+    const { escapeHtml } = window.AppUtils;
+    const { detectDomainCategory } = window.AppUtils;
 
     // =========================================================
     // ELEMENTS
@@ -594,11 +597,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 throw new Error(errorMsg);
             }
 
-            showMessage(
-                isEditMode ? "Test updated successfully!" : "Test created successfully!",
-                "success"
-            );
-
             setTimeout(() => {
                 window.location.href = "view-tests.html";
             }, 800);
@@ -669,9 +667,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function showMessage(text, type) {
+        if (type === "success") return;
         if (window.AppToast) {
-            if (type === "success") window.AppToast.success(text);
-            else window.AppToast.error(text);
+            window.AppToast.error(text);
         }
         if (!message) return;
         message.textContent = text;
@@ -684,151 +682,7 @@ document.addEventListener("DOMContentLoaded", () => {
         message.className = "form-message";
     }
 
-    function escapeHtml(value) {
-        const div = document.createElement("div");
-        div.textContent = value ?? "";
-        return div.innerHTML;
-    }
 
-    function detectDomainCategory(text) {
-        if (!text) return "GENERAL";
-        const lower = text.toLowerCase();
-        if (lower.includes("data science") || lower.includes("dataset") || lower.includes("pandas")
-            || lower.includes("dataframe") || lower.includes("numpy") || lower.includes("csv")
-            || lower.includes("standard deviation") || lower.includes("median") || lower.includes("mode")
-            || lower.includes("mean of") || lower.includes("data cleaning") || lower.includes("missing value")
-            || lower.includes("data visualization") || lower.includes("eda") || lower.includes("skewed")
-            || (lower.includes("sql") && (lower.includes("data") || lower.includes("analytics")))) {
-            return "DATA_SCIENCE";
-        }
-        if (lower.includes("machine learning") || lower.includes("supervised learning")
-            || lower.includes("unsupervised learning") || lower.includes("deep learning")
-            || lower.includes("neural network") || lower.includes("svm") || lower.includes("overfitting")
-            || lower.includes("transformer") || lower.includes("nlp") || lower.includes("clustering")) {
-            return "AI_MACHINE_LEARNING";
-        }
-        if (lower.includes("react") || lower.includes("html") || lower.includes("css")
-            || lower.includes("flexbox") || lower.includes("cors") || lower.includes("useeffect")
-            || lower.includes("web development") || lower.includes("javascript")) {
-            return "WEB_DEVELOPMENT";
-        }
-        if (lower.includes("cyber") || lower.includes("phishing") || lower.includes("sql injection")
-            || lower.includes("firewall") || lower.includes("penetration testing") || lower.includes("encryption")) {
-            return "CYBER_SECURITY";
-        }
-        if (lower.includes("cloud") || lower.includes("aws") || lower.includes("azure")
-            || lower.includes("s3") || lower.includes("serverless") || lower.includes("iaas")) {
-            return "CLOUD_COMPUTING";
-        }
-        if (lower.includes("devops") || lower.includes("ci/cd") || lower.includes("kubernetes")
-            || lower.includes("docker") || lower.includes("terraform")) {
-            return "DEVOPS_ENGINEERING";
-        }
-        if (lower.includes("mobile") || lower.includes("flutter") || lower.includes("android")
-            || lower.includes("ios") || lower.includes("swift") || lower.includes("kotlin")) {
-            return "MOBILE_DEVELOPMENT";
-        }
-        // Network Engineering
-        if (lower.includes("cisco") || lower.includes("ccna") || lower.includes("subnet mask")
-            || lower.includes("ospf") || lower.includes("bgp") || lower.includes("wireshark")
-            || lower.includes("packet analyzer") || lower.includes("three-way handshake")) {
-            return "NETWORK_ENGINEERING";
-        }
-        // Business Intelligence
-        if (lower.includes("power bi") || lower.includes("dax") || lower.includes("tableau")
-            || lower.includes("star schema") || lower.includes("snowflake schema")
-            || lower.includes("business intelligence") || lower.includes("etl")) {
-            return "BUSINESS_INTELLIGENCE";
-        }
-        // Big Data & Data Engineering
-        if (lower.includes("big data") || lower.includes("spark") || lower.includes("hadoop")
-            || lower.includes("kafka") || lower.includes("airflow") || lower.includes("data lake")
-            || lower.includes("databricks") || lower.includes("data engineering")) {
-            return "BIG_DATA";
-        }
-        // UI/UX & Design
-        if (lower.includes("ui/ux") || lower.includes("figma") || lower.includes("wireframe")
-            || lower.includes("prototyp") || lower.includes("usability") || lower.includes("user experience")
-            || lower.includes("design system")) {
-            return "UI_UX_DESIGN";
-        }
-        // Blockchain & Web3
-        if (lower.includes("blockchain") || lower.includes("solidity") || lower.includes("smart contract")
-            || lower.includes("ethereum") || lower.includes("web3") || lower.includes("dapp")) {
-            return "BLOCKCHAIN";
-        }
-        // Game Development
-        if (lower.includes("unity") || lower.includes("unreal") || lower.includes("game engine")
-            || lower.includes("gameplay") || lower.includes("shader") || lower.includes("blender")) {
-            return "GAME_DEVELOPMENT";
-        }
-        // Robotics & AI
-        if (lower.includes("robotics") || lower.includes("ros 2") || lower.includes("ros2")
-            || lower.includes("robot operating system") || lower.includes("slam") || lower.includes("lidar")) {
-            return "ROBOTICS_AI";
-        }
-        // IoT & Embedded
-        if (lower.includes("iot") || lower.includes("embedded") || lower.includes("microcontroller")
-            || lower.includes("arduino") || lower.includes("raspberry pi") || lower.includes("esp32")
-            || lower.includes("rtos") || lower.includes("mqtt")) {
-            return "IOT_EMBEDDED";
-        }
-        // QA & Automation
-        if (lower.includes("selenium") || lower.includes("cypress") || lower.includes("playwright")
-            || lower.includes("test automation") || lower.includes("istqb") || lower.includes("jmeter")
-            || lower.includes("unit test") || lower.includes("regression test")) {
-            return "QA_AUTOMATION";
-        }
-        // Product Management
-        if (lower.includes("product manager") || lower.includes("product roadmap") || lower.includes("agile")
-            || lower.includes("scrum") || lower.includes("user story") || lower.includes("sprint backlog")) {
-            return "PRODUCT_MANAGEMENT";
-        }
-        // Management Consulting & Strategy
-        if (lower.includes("consulting") || lower.includes("swot") || lower.includes("porter")
-            || lower.includes("business strategy") || lower.includes("mckinsey")) {
-            return "BUSINESS_MANAGEMENT";
-        }
-        // Marketing
-        if (lower.includes("seo") || lower.includes("sem") || lower.includes("google ads")
-            || lower.includes("digital marketing") || lower.includes("conversion rate") || lower.includes("funnel")) {
-            return "MARKETING";
-        }
-        // Finance
-        if (lower.includes("financial analysis") || lower.includes("investment banking") || lower.includes("dcf")
-            || lower.includes("valuation") || lower.includes("equity research") || lower.includes("cfa")
-            || lower.includes("balance sheet")) {
-            return "FINANCE";
-        }
-        // Healthcare
-        if (lower.includes("health informatics") || lower.includes("ehr") || lower.includes("hipaa")
-            || lower.includes("fhir") || lower.includes("clinical data") || lower.includes("biomedical")) {
-            return "HEALTHCARE";
-        }
-        // Human Resources
-        if (lower.includes("human resources") || lower.includes("talent acquisition") || lower.includes("recruiting")
-            || lower.includes("hr analytics") || lower.includes("employee relations")) {
-            return "HUMAN_RESOURCES";
-        }
-        // Personal Coaching
-        if (lower.includes("executive coaching") || lower.includes("emotional intelligence")
-            || lower.includes("leadership development") || lower.includes("active listening")) {
-            return "PERSONAL";
-        }
-        // Software Engineering & Java
-        if (lower.includes("dependency injection") || lower.includes("solid") || lower.includes("design pattern")
-            || lower.includes("binary search tree") || lower.includes("software engineering") || lower.includes("oop")
-            || lower.includes("java") || lower.includes("spring boot") || lower.includes("multithreading")
-            || lower.includes("operating system") || lower.includes("data structure") || lower.includes("algorithm")) {
-            return "SOFTWARE_ENGINEERING";
-        }
-        return "GENERAL";
-    }
-
-    function formatCategory(cat) {
-        if (!cat) return "General";
-        return String(cat).replace(/_/g, " ").toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
-    }
 
     // =========================================================
     // MODAL QUESTION MANAGEMENT (DUAL-MODE: SINGLE / CSV)
@@ -1038,10 +892,6 @@ document.addEventListener("DOMContentLoaded", () => {
             updateSelectedCount(true);
             closeQuestionModal();
             resetModalNormalForm();
-
-            if (window.AppToast) {
-                window.AppToast.success("Question created and added to test selection!");
-            }
 
         } catch (err) {
             console.error("Save question error:", err);
@@ -1390,8 +1240,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (errorCount > 0) {
             showModalCsvMessage(`Found ${validCount} ready questions and ${errorCount} rows with formatting errors. Only ready questions will be imported.`, "info");
-        } else {
-            showModalCsvMessage(`All ${validCount} questions passed formatting validation and are ready to import!`, "success");
         }
     }
 
@@ -1477,10 +1325,6 @@ document.addEventListener("DOMContentLoaded", () => {
             updateSelectedCount(true);
             closeQuestionModal();
             resetModalCsvState();
-
-            if (window.AppToast) {
-                window.AppToast.success(`Successfully imported ${list.length} questions and selected them for this test!`);
-            }
 
         } catch (err) {
             console.error("CSV batch upload error:", err);
@@ -1568,7 +1412,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 targets.forEach(selectEl => {
                     if (!selectEl) return;
                     const optgroup = document.createElement("optgroup");
-                    optgroup.label = "🎯 Additional Career Paths";
+                    optgroup.label = "Ã°Å¸Å½Â¯ Additional Career Paths";
                     extra.forEach(item => {
                         const opt = document.createElement("option");
                         opt.value = item.value;

@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", function () {
+    const { escapeHtml } = window.AppUtils;
 
     const sidebar = document.getElementById("studentSidebar");
     const menuBtn = document.getElementById("studentMenuBtn");
@@ -366,9 +367,4 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    function escapeHtml(str) {
-        const div = document.createElement("div");
-        div.textContent = str ?? "";
-        return div.innerHTML;
-    }
 });

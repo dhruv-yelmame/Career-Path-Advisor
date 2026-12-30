@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const setText = (id, value) => window.AppUtils.setText(id, value ?? 0);
+    const { escapeHtml } = window.AppUtils;
 
     const params = new URLSearchParams(window.location.search);
     const studentId = params.get("id");
@@ -353,16 +355,4 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    function setText(id, value) {
-        const element = document.getElementById(id);
-        if (element) {
-            element.textContent = value ?? 0;
-        }
-    }
-
-    function escapeHtml(value) {
-        const div = document.createElement("div");
-        div.textContent = value ?? "";
-        return div.innerHTML;
-    }
 });

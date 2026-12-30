@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", function () {
+    const { formatCategory, escapeHtml } = window.AppUtils;
 
     const sidebar = document.getElementById("studentSidebar");
     const menuBtn = document.getElementById("studentMenuBtn");
@@ -164,26 +165,16 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    function formatCategory(cat) {
-        if (!cat) return "";
-        return cat.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
-    }
 
     function formatCompensation(salary) {
-        if (!salary || typeof salary !== "string") return "₹6,00,000 - ₹25,00,000 / annum";
+        if (!salary || typeof salary !== "string") return "â‚¹6,00,000 - â‚¹25,00,000 / annum";
         let cleaned = salary
             .replace(/[\uFFFD\u0080-\u009F]/g, "")
-            .replace(/\?{2,}/g, "₹")
-            .replace(/\?(\s*\d)/g, "₹$1")
+            .replace(/\?{2,}/g, "â‚¹")
+            .replace(/\?(\s*\d)/g, "â‚¹$1")
             .replace(/(\bLPA\b|\bannum\b|\byr\b)\s*\?/gi, "$1")
-            .replace(/\?+/g, "₹")
+            .replace(/\?+/g, "â‚¹")
             .trim();
-        return cleaned || "₹6,00,000 - ₹25,00,000 / annum";
-    }
-
-    function escapeHtml(str) {
-        const div = document.createElement("div");
-        div.textContent = str ?? "";
-        return div.innerHTML;
+        return cleaned || "â‚¹6,00,000 - â‚¹25,00,000 / annum";
     }
 });

@@ -9,6 +9,8 @@
  */
 
 document.addEventListener("DOMContentLoaded", () => {
+    const formatCategory = (cat) => window.AppUtils.formatCategory(cat) || "Career Pathway";
+    const { setText, escapeHtml } = window.AppUtils;
     "use strict";
 
     // DOM Elements - Statistics
@@ -653,10 +655,6 @@ document.addEventListener("DOMContentLoaded", () => {
         return "Career Evaluation";
     }
 
-    function formatCategory(cat) {
-        if (!cat) return "Career Pathway";
-        return String(cat).replace(/_/g, " ").toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
-    }
 
     function formatDate(value) {
         if (!value) return "-";
@@ -669,20 +667,5 @@ document.addEventListener("DOMContentLoaded", () => {
             hour: "2-digit",
             minute: "2-digit"
         });
-    }
-
-    function setText(id, value) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = value ?? "";
-    }
-
-    function escapeHtml(str) {
-        if (!str) return "";
-        return String(str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
     }
 });

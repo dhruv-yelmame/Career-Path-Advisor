@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", async () => {
+    const { getStudentId, setText, escapeHtml } = window.AppUtils;
 
     let completedTestIds = new Set();
     let allCachedTests = [];
@@ -245,7 +246,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         setText("statTotalTests", String(totalTestsCount));
 
         const subText = inactiveTestsCount > 0
-            ? `${activeTestsCount} Active • ${inactiveTestsCount} Inactive`
+            ? `${activeTestsCount} Active â€¢ ${inactiveTestsCount} Inactive`
             : (totalTestsCount === 0 ? "No Active Assessments" : "Active Assessments");
         setText("statAvailableSub", subText);
 
@@ -614,11 +615,11 @@ document.addEventListener("DOMContentLoaded", async () => {
                         <i class="bi bi-trophy"></i>
                     </div>
                     <div>
-                        <span style="font-size: 11.5px; font-weight: 700; color: var(--student-primary); text-transform: uppercase; letter-spacing: 0.05em;">RECOMMENDED CAREER PATH • ${escapeHtml(testName)}</span>
+                        <span style="font-size: 11.5px; font-weight: 700; color: var(--student-primary); text-transform: uppercase; letter-spacing: 0.05em;">RECOMMENDED CAREER PATH â€¢ ${escapeHtml(testName)}</span>
                         <h3 style="font-size: 20px; font-weight: 800; color: var(--student-text-main); margin: 2px 0 6px;">${escapeHtml(careerName)}</h3>
                         <div style="display: flex; gap: 12px; font-size: 13px; color: var(--student-text-muted); align-items: center;">
                             <span>Overall Match: <strong style="color: #059669; font-weight: 700;">${score}%</strong></span>
-                            <span>•</span>
+                            <span>â€¢</span>
                             <span>Domain: <strong style="color: var(--student-text-main); font-weight: 600;">${escapeHtml(categoryName)}</strong></span>
                         </div>
                     </div>
@@ -652,9 +653,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const targetTest = allCachedTests.find(t => Number(t.id) === Number(testId));
         if (targetTest && !isTestActive(targetTest)) {
-            if (window.AppToast) {
-                window.AppToast.warning("This assessment is currently inactive and cannot be started.");
-            }
             return;
         }
 
@@ -683,12 +681,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                     const activeCount = allCachedTests.filter(t => isTestActive(t)).length;
                     const inactiveCount = allCachedTests.filter(t => !isTestActive(t)).length;
                     setText("statTotalTests", String(activeCount));
-                    setText("statAvailableSub", inactiveCount > 0 ? `${activeCount} Active • ${inactiveCount} Inactive` : "Active Assessments");
+                    setText("statAvailableSub", inactiveCount > 0 ? `${activeCount} Active â€¢ ${inactiveCount} Inactive` : "Active Assessments");
                     renderAvailableTests(allCachedTests);
-
-                    if (window.AppToast) {
-                        window.AppToast.warning("This assessment is currently inactive and cannot be started.");
-                    }
                     return;
                 }
             }
@@ -707,25 +701,4 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.location.href = `student-test.html?testId=${testId}`;
     }
 
-    function getStudentId() {
-        const studentUser = localStorage.getItem("studentUser") || localStorage.getItem("user");
-        if (studentUser) {
-            try {
-                const parsed = JSON.parse(studentUser);
-                if (parsed.id || parsed.userId) return parsed.id || parsed.userId;
-            } catch (e) {}
-        }
-        return localStorage.getItem("studentId") || localStorage.getItem("userId") || null;
-    }
-
-    function setText(id, text) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = text;
-    }
-
-    function escapeHtml(str) {
-        const div = document.createElement("div");
-        div.textContent = str ?? "";
-        return div.innerHTML;
-    }
 });

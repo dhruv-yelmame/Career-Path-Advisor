@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const setText = (id, value) => window.AppUtils.setText(id, value ?? "-");
+    const { escapeHtml } = window.AppUtils;
 
     const params = new URLSearchParams(window.location.search);
     const testId = params.get("id");
@@ -136,7 +138,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="test-question-number">${questionNumber}</div>
                 <div class="test-question-content">
                     <strong>${escapeHtml(question.questionText || "")}</strong>
-                    <p>${escapeHtml(question.category || "General")} • ${question.marks || 10} pts</p>
+                    <p>${escapeHtml(question.category || "General")} Ã¢â‚¬Â¢ ${question.marks || 10} pts</p>
                 </div>
             `;
             container.appendChild(div);
@@ -161,16 +163,4 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    function setText(id, value) {
-        const element = document.getElementById(id);
-        if (element) {
-            element.textContent = value ?? "-";
-        }
-    }
-
-    function escapeHtml(value) {
-        const div = document.createElement("div");
-        div.textContent = value ?? "";
-        return div.innerHTML;
-    }
 });

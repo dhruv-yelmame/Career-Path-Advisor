@@ -5,6 +5,7 @@
  */
 
 document.addEventListener("DOMContentLoaded", function () {
+    const { getAuthHeaders, setText, escapeHtml } = window.AppUtils;
     "use strict";
 
     let cachedStudents = [];
@@ -277,7 +278,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (!student) {
-            if (window.AppToast) window.AppToast.error("Student profile not found.");
             return;
         }
 
@@ -341,39 +341,10 @@ document.addEventListener("DOMContentLoaded", function () {
     // HELPERS & AUTH
     // ==========================================
     function handleAuthError() {
-        if (window.AppToast) {
-            window.AppToast.error("Admin session has expired. Please sign in again.");
-        }
         setTimeout(() => {
             window.location.href = "admin-login.html";
         }, 1200);
     }
 
-    function getAuthHeaders() {
-        if (typeof window.authHeaders === "function") {
-            return window.authHeaders();
-        }
-        const token = localStorage.getItem("adminToken") || localStorage.getItem("token");
-        if (!token) return { "Accept": "application/json" };
-        return {
-            "Authorization": "Bearer " + token,
-            "Accept": "application/json"
-        };
-    }
-
-    function setText(id, val) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = val ?? "";
-    }
-
-    function escapeHtml(str) {
-        if (!str) return "";
-        return String(str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
-    }
 
 });

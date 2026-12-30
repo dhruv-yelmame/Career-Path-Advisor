@@ -1,3 +1,5 @@
+        const setText = (id, value) => window.AppUtils.setText(id, value ?? 0);
+        const { escapeHtml } = window.AppUtils;
 document.addEventListener(
     "DOMContentLoaded",
     function () {
@@ -115,10 +117,6 @@ document.addEventListener(
                 }
 
                 closeDeleteModal();
-
-                if (window.AppToast) {
-                    window.AppToast.success(`Student "${studentName}" deleted successfully`);
-                }
                 await loadStudents();
             } catch (e) {
                 confirmDeleteBtn.disabled = false;
@@ -402,17 +400,5 @@ document.addEventListener(
             `;
         }
 
-        function setText(id, value) {
-            const element = document.getElementById(id);
-            if (element) {
-                element.textContent = value ?? 0;
-            }
-        }
-
-        function escapeHtml(value) {
-            const div = document.createElement("div");
-            div.textContent = value ?? "";
-            return div.innerHTML;
-        }
     }
 );

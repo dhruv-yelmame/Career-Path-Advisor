@@ -5,6 +5,8 @@
  */
 
 document.addEventListener("DOMContentLoaded", async function () {
+    const formatCategory = (cat) => window.AppUtils.formatCategory(cat) || "General Track";
+    const { getStudentId, escapeHtml } = window.AppUtils;
     "use strict";
 
     // DOM Elements
@@ -107,9 +109,9 @@ document.addEventListener("DOMContentLoaded", async function () {
             if (heroStatsPill) {
                 heroStatsPill.innerHTML = `
                     <span><i class="bi bi-compass" style="color: #60a5fa;"></i> Career Exploration</span>
-                    <span>•</span>
+                    <span>Ã¢â‚¬Â¢</span>
                     <span><i class="bi bi-layers-fill" style="color: #a78bfa;"></i> 24 Career Disciplines</span>
-                    <span>•</span>
+                    <span>Ã¢â‚¬Â¢</span>
                     <span><i class="bi bi-stars" style="color: #34d399;"></i> Complete Assessment for Personal Roadmap</span>
                 `;
             }
@@ -297,7 +299,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Designs, develops, tests, and maintains scalable software applications, enterprise backends, and microservices.",
                 skills: "Java, Python, System Design, Algorithms, SQL, Git, REST APIs, Microservices",
                 education: "B.Tech / B.E in Computer Science, Software Engineering, or Information Technology",
-                salary: "$75,000 - $160,000 / annum (₹6 - ₹28 LPA)"
+                salary: "$75,000 - $160,000 / annum (Ã¢â€šÂ¹6 - Ã¢â€šÂ¹28 LPA)"
             },
             {
                 name: "Data Scientist & ML Engineer",
@@ -305,7 +307,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Extracts actionable business insights and builds predictive machine learning and deep learning models from complex datasets.",
                 skills: "Python, R, TensorFlow, PyTorch, SQL, Pandas, NumPy, Scikit-Learn, Tableau",
                 education: "Degree in Data Science, Statistics, Mathematics, or Computer Science",
-                salary: "$80,000 - $170,000 / annum (₹7 - ₹32 LPA)"
+                salary: "$80,000 - $170,000 / annum (Ã¢â€šÂ¹7 - Ã¢â€šÂ¹32 LPA)"
             },
             {
                 name: "Cybersecurity Analyst & Ethical Hacker",
@@ -313,7 +315,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Defends critical infrastructure, networks, and software applications against cyber attacks, threats, and security vulnerabilities.",
                 skills: "Network Security, Ethical Hacking, SIEM, Cryptography, Penetration Testing, Linux, Firewalls",
                 education: "Degree in Cyber Security, Information Technology, or certifications (CEH, CISSP, CompTIA Security+)",
-                salary: "$70,000 - $150,000 / annum (₹6 - ₹25 LPA)"
+                salary: "$70,000 - $150,000 / annum (Ã¢â€šÂ¹6 - Ã¢â€šÂ¹25 LPA)"
             },
             {
                 name: "Cloud Solutions Architect & DevOps",
@@ -321,7 +323,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Designs, builds, and orchestrates highly available, automated, and scalable cloud architectures and CI/CD deployment pipelines.",
                 skills: "AWS, Microsoft Azure, GCP, Docker, Kubernetes, Terraform, CI/CD, Linux, Ansible",
                 education: "Degree in Computer Science or Cloud certifications (AWS Solutions Architect, CKA, Azure Expert)",
-                salary: "$85,000 - $180,000 / annum (₹8 - ₹35 LPA)"
+                salary: "$85,000 - $180,000 / annum (Ã¢â€šÂ¹8 - Ã¢â€šÂ¹35 LPA)"
             },
             {
                 name: "UI/UX & Digital Product Designer",
@@ -329,7 +331,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Crafts intuitive, accessible, and aesthetically pleasing user journeys, wireframes, and design systems for web and mobile products.",
                 skills: "Figma, Adobe XD, Wireframing, User Research, Prototyping, Usability Testing, Design Systems",
                 education: "Degree in Design, Interaction Design, Human-Computer Interaction, or Multimedia",
-                salary: "$65,000 - $135,000 / annum (₹5 - ₹20 LPA)"
+                salary: "$65,000 - $135,000 / annum (Ã¢â€šÂ¹5 - Ã¢â€šÂ¹20 LPA)"
             },
             {
                 name: "Robotics & Artificial Intelligence Engineer",
@@ -337,7 +339,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Designs autonomous intelligent systems, robotic process automation, computer vision, and neural network algorithms.",
                 skills: "C++, Python, ROS (Robot Operating System), Computer Vision, OpenCV, NLP, Kinematics, Control Systems",
                 education: "Degree in Robotics, Mechatronics, Artificial Intelligence, or Electrical Engineering",
-                salary: "$85,000 - $175,000 / annum (₹8 - ₹32 LPA)"
+                salary: "$85,000 - $175,000 / annum (Ã¢â€šÂ¹8 - Ã¢â€šÂ¹32 LPA)"
             },
             {
                 name: "Full Stack Web Developer",
@@ -345,7 +347,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Builds complete end-to-end responsive web applications from interactive user interfaces to high-performance database engines.",
                 skills: "JavaScript, TypeScript, React, Node.js, Spring Boot, PostgreSQL, MongoDB, HTML5/CSS3",
                 education: "B.Tech / BCA / MCA or Full Stack Web Development Certifications",
-                salary: "$65,000 - $140,000 / annum (₹5 - ₹24 LPA)"
+                salary: "$65,000 - $140,000 / annum (Ã¢â€šÂ¹5 - Ã¢â€šÂ¹24 LPA)"
             },
             {
                 name: "Mobile App Developer (iOS & Android)",
@@ -353,7 +355,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Develops high-performance native and cross-platform mobile experiences for iOS and Android ecosystems.",
                 skills: "Flutter, React Native, Swift, Kotlin, Java, Mobile UI, SQLite, Firebase, App Store Deployment",
                 education: "Degree in Computer Science, Software Engineering, or Mobile Development",
-                salary: "$70,000 - $145,000 / annum (₹5.5 - ₹24 LPA)"
+                salary: "$70,000 - $145,000 / annum (Ã¢â€šÂ¹5.5 - Ã¢â€šÂ¹24 LPA)"
             },
             {
                 name: "Blockchain & Web3 Developer",
@@ -361,7 +363,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Builds decentralized applications (dApps), smart contracts, and cryptographic protocols on distributed ledger networks.",
                 skills: "Solidity, Rust, Ethereum, Smart Contracts, Web3.js, Ethers.js, Cryptography, Hyperledger",
                 education: "Degree in Computer Science, Cryptography, or Blockchain Engineering",
-                salary: "$85,000 - $185,000 / annum (₹8 - ₹36 LPA)"
+                salary: "$85,000 - $185,000 / annum (Ã¢â€šÂ¹8 - Ã¢â€šÂ¹36 LPA)"
             },
             {
                 name: "Technical Product Manager",
@@ -369,7 +371,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Guides product strategy, roadmaps, sprint execution, and feature development by bridging tech, design, and business.",
                 skills: "Product Roadmap, Agile/Scrum, User Stories, Data Analytics, JIRA, Stakeholder Management, A/B Testing",
                 education: "MBA or Bachelor's in Computer Science / Engineering with Product Management focus",
-                salary: "$90,000 - $190,000 / annum (₹10 - ₹40 LPA)"
+                salary: "$90,000 - $190,000 / annum (Ã¢â€šÂ¹10 - Ã¢â€šÂ¹40 LPA)"
             },
             {
                 name: "DevOps & Site Reliability Engineer",
@@ -377,7 +379,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Automates CI/CD deployment pipelines, container orchestration, infrastructure as code, and observability systems.",
                 skills: "CI/CD, Kubernetes, Docker, Prometheus, Grafana, Terraform, Linux Shell, Python, Incident Management",
                 education: "Degree in Computer Science, Systems Engineering, or equivalent experience",
-                salary: "$80,000 - $175,000 / annum (₹7.5 - ₹30 LPA)"
+                salary: "$80,000 - $175,000 / annum (Ã¢â€šÂ¹7.5 - Ã¢â€šÂ¹30 LPA)"
             },
             {
                 name: "AI & Machine Learning Engineer",
@@ -385,7 +387,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Architects and trains deep learning neural networks, natural language processing models, and enterprise predictive systems.",
                 skills: "PyTorch, TensorFlow, LLMs, HuggingFace, CUDA, Python, Vector DBs, LangChain, RAG Pipelines",
                 education: "Degree in Computer Science, AI, Mathematics, or Data Science",
-                salary: "$90,000 - $195,000 / annum (₹9 - ₹38 LPA)"
+                salary: "$90,000 - $195,000 / annum (Ã¢â€šÂ¹9 - Ã¢â€šÂ¹38 LPA)"
             },
             {
                 name: "Business Intelligence & Analytics Consultant",
@@ -393,7 +395,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Transforms raw corporate datasets into strategic executive intelligence dashboards, data models, and KPI metrics.",
                 skills: "SQL, Power BI, Tableau, DAX, Data Modeling, Excel, ETL, Snowflake, Business Acumen",
                 education: "Degree in Business Analytics, Information Systems, Statistics, or Economics",
-                salary: "$65,000 - $140,000 / annum (₹5.5 - ₹22 LPA)"
+                salary: "$65,000 - $140,000 / annum (Ã¢â€šÂ¹5.5 - Ã¢â€šÂ¹22 LPA)"
             },
             {
                 name: "Game Engine & Graphics Developer",
@@ -401,7 +403,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Creates immersive interactive video games, 3D simulations, real-time physics engines, and GPU graphics shaders.",
                 skills: "Unity, Unreal Engine, C#, C++, 3D Modeling, Blender, Shaders, Game Physics, AR/VR",
                 education: "Degree in Game Design, Computer Science, Animation, or Interactive Media",
-                salary: "$65,000 - $145,000 / annum (₹5 - ₹22 LPA)"
+                salary: "$65,000 - $145,000 / annum (Ã¢â€šÂ¹5 - Ã¢â€šÂ¹22 LPA)"
             },
             {
                 name: "Management Consultant & Strategist",
@@ -409,7 +411,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Advises enterprise executives on corporate growth, operating models, organizational transformation, and market expansion.",
                 skills: "Business Strategy, Financial Modeling, Market Research, Problem Solving, PowerPoint, Leadership",
                 education: "MBA or Master in Business Administration, Economics, or Management",
-                salary: "$85,000 - $180,000 / annum (₹9 - ₹35 LPA)"
+                salary: "$85,000 - $180,000 / annum (Ã¢â€šÂ¹9 - Ã¢â€šÂ¹35 LPA)"
             },
             {
                 name: "Digital Marketing & Growth Strategist",
@@ -417,7 +419,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Drives customer acquisition, search engine visibility, paid media optimization, and multi-channel conversion funnels.",
                 skills: "SEO, SEM, Google Ads, Content Strategy, Social Media Marketing, Analytics, Funnel Optimization",
                 education: "Degree in Marketing, Communications, Business, or Digital Strategy",
-                salary: "$55,000 - $125,000 / annum (₹4.5 - ₹18 LPA)"
+                salary: "$55,000 - $125,000 / annum (Ã¢â€šÂ¹4.5 - Ã¢â€šÂ¹18 LPA)"
             },
             {
                 name: "Financial Analyst & Investment Banker",
@@ -425,7 +427,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Conducts corporate valuation, equity research, financial modeling, portfolio risk management, and capital allocation.",
                 skills: "Financial Modeling, Valuation, DCF, Excel, Equity Research, Accounting, Risk Management, CFA",
                 education: "Degree in Finance, Accounting, Economics, or CFA / CA Certification",
-                salary: "$75,000 - $170,000 / annum (₹7 - ₹30 LPA)"
+                salary: "$75,000 - $170,000 / annum (Ã¢â€šÂ¹7 - Ã¢â€šÂ¹30 LPA)"
             },
             {
                 name: "Biomedical & Healthcare Informatician",
@@ -433,7 +435,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Bridges medical technology and clinical informatics to manage EHR systems, genomic data, and medical analytics.",
                 skills: "Health Informatics, Clinical Data, Bioinformatics, Python, Biostatistics, EHR Systems, HIPAA",
                 education: "Degree in Health Informatics, Biomedical Science, Medicine, or Bioengineering",
-                salary: "$70,000 - $155,000 / annum (₹6 - ₹26 LPA)"
+                salary: "$70,000 - $155,000 / annum (Ã¢â€šÂ¹6 - Ã¢â€šÂ¹26 LPA)"
             },
             {
                 name: "Personal & Leadership Development Coach",
@@ -441,7 +443,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Empowers executives and students with communication mastery, emotional intelligence, and leadership competencies.",
                 skills: "Executive Coaching, Public Speaking, Conflict Resolution, EQ, Career Guidance, Mentorship",
                 education: "Degree in Psychology, Human Resources, Organizational Behavior, or ICF Certification",
-                salary: "$50,000 - $120,000 / annum (₹4 - ₹16 LPA)"
+                salary: "$50,000 - $120,000 / annum (Ã¢â€šÂ¹4 - Ã¢â€šÂ¹16 LPA)"
             },
             {
                 name: "IoT & Embedded Systems Engineer",
@@ -449,7 +451,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Designs and develops smart connected hardware, microcontroller firmware, IoT sensor networks, and edge computing devices.",
                 skills: "C, C++, Embedded Linux, RTOS, ARM, Raspberry Pi, Arduino, MQTT, BLE, Zigbee, PCB Design",
                 education: "B.Tech / B.E in Electronics & Communication, Electrical Engineering, or Computer Science",
-                salary: "$70,000 - $155,000 / annum (₹6 - ₹25 LPA)"
+                salary: "$70,000 - $155,000 / annum (Ã¢â€šÂ¹6 - Ã¢â€šÂ¹25 LPA)"
             },
             {
                 name: "QA & Test Automation Engineer",
@@ -457,7 +459,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Designs automated testing suites, continuous quality assurance pipelines, performance testing, and bug tracking systems.",
                 skills: "Selenium, Cypress, Playwright, JUnit, TestNG, Postman, JMeter, CI/CD, Java, Python",
                 education: "B.Tech / BCA / MCA / Computer Science or ISTQB Certification",
-                salary: "$60,000 - $130,000 / annum (₹4.5 - ₹18 LPA)"
+                salary: "$60,000 - $130,000 / annum (Ã¢â€šÂ¹4.5 - Ã¢â€šÂ¹18 LPA)"
             },
             {
                 name: "Data Engineer & Big Data Architect",
@@ -465,7 +467,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Builds and orchestrates large-scale distributed data pipelines, ETL workflows, data lakes, and stream processing engines.",
                 skills: "Apache Spark, Hadoop, Kafka, Airflow, Snowflake, Databricks, SQL, Python, Scala, AWS Redshift",
                 education: "Degree in Computer Science, Data Engineering, or Information Systems",
-                salary: "$80,000 - $175,000 / annum (₹7.5 - ₹32 LPA)"
+                salary: "$80,000 - $175,000 / annum (Ã¢â€šÂ¹7.5 - Ã¢â€šÂ¹32 LPA)"
             },
             {
                 name: "HR & Talent Acquisition Strategist",
@@ -473,7 +475,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Drives corporate talent sourcing, employee lifecycle management, organizational culture, and HR analytics.",
                 skills: "Technical Recruiting, HR Analytics, Talent Management, Performance Appraisal, Workday, Employee Relations",
                 education: "MBA in Human Resources or Degree in Psychology / Business Administration",
-                salary: "$50,000 - $115,000 / annum (₹4 - ₹15 LPA)"
+                salary: "$50,000 - $115,000 / annum (Ã¢â€šÂ¹4 - Ã¢â€šÂ¹15 LPA)"
             },
             {
                 name: "Network Engineer & Infrastructure Administrator",
@@ -481,7 +483,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 desc: "Designs, deploys, and secures enterprise network architectures, routing protocols, firewalls, and data center connectivity.",
                 skills: "Cisco CCNA/CCNP, TCP/IP, BGP/OSPF, Routing & Switching, Firewalls, VPN, DNS, Wireshark, Network Security, SD-WAN",
                 education: "B.Tech / B.E in Computer Science, Information Technology, Electronics, or Cisco Certifications",
-                salary: "$70,000 - $150,000 / annum (₹6 - ₹26 LPA)"
+                salary: "$70,000 - $150,000 / annum (Ã¢â€šÂ¹6 - Ã¢â€šÂ¹26 LPA)"
             }
         ];
 
@@ -787,43 +789,16 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // ==========================================
-    // UTILITIES
-    // ==========================================
-    function formatCategory(cat) {
-        if (!cat) return "General Track";
-        return String(cat).replace(/_/g, " ").toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
-    }
 
     function formatCompensation(salary) {
-        if (!salary || typeof salary !== "string") return "₹6,00,000 - ₹25,00,000 / annum";
+        if (!salary || typeof salary !== "string") return "Ã¢â€šÂ¹6,00,000 - Ã¢â€šÂ¹25,00,000 / annum";
         let cleaned = salary
             .replace(/[\uFFFD\u0080-\u009F]/g, "")
-            .replace(/\?{2,}/g, "₹")
-            .replace(/\?(\s*\d)/g, "₹$1")
+            .replace(/\?{2,}/g, "Ã¢â€šÂ¹")
+            .replace(/\?(\s*\d)/g, "Ã¢â€šÂ¹$1")
             .replace(/(\bLPA\b|\bannum\b|\byr\b)\s*\?/gi, "$1")
-            .replace(/\?+/g, "₹")
+            .replace(/\?+/g, "Ã¢â€šÂ¹")
             .trim();
-        return cleaned || "₹6,00,000 - ₹25,00,000 / annum";
-    }
-
-    function getStudentId() {
-        const studentUser = localStorage.getItem("studentUser") || localStorage.getItem("user");
-        if (studentUser) {
-            try {
-                const parsed = JSON.parse(studentUser);
-                if (parsed.id || parsed.userId) return parsed.id || parsed.userId;
-            } catch (e) {}
-        }
-        return localStorage.getItem("studentId") || localStorage.getItem("userId") || null;
-    }
-
-    function escapeHtml(str) {
-        if (!str) return "";
-        return String(str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
+        return cleaned || "Ã¢â€šÂ¹6,00,000 - Ã¢â€šÂ¹25,00,000 / annum";
     }
 });

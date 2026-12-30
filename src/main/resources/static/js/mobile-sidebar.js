@@ -1,116 +1,24 @@
-document.addEventListener("DOMContentLoaded", function () {
-
+document.addEventListener("DOMContentLoaded", () => {
     "use strict";
+    const sidebar = document.getElementById("sidebar");
+    const menuBtn = document.getElementById("menuBtn");
+    const overlay = document.getElementById("sidebarOverlay");
+    if (!sidebar || !menuBtn) return;
 
-    const sidebar =
-        document.getElementById("sidebar");
+    const closeSidebar = () => {
+        sidebar.classList.remove("open");
+        if (overlay) overlay.classList.remove("active");
+    };
 
-    const menuBtn =
-        document.getElementById("menuBtn");
-
-    const overlay =
-        document.getElementById("sidebarOverlay");
-
-
-    if (!sidebar || !menuBtn) {
-        return;
-    }
-
-
-
-    // ==========================================
-    // OPEN / CLOSE SIDEBAR
-    // ==========================================
-
-    menuBtn.addEventListener("click", function (event) {
-
+    menuBtn.addEventListener("click", (event) => {
         event.preventDefault();
-
         sidebar.classList.toggle("open");
-
-        if (overlay) {
-            overlay.classList.toggle(
-                "active"
-            );
-        }
-
+        if (overlay) overlay.classList.toggle("active");
     });
 
-
-    // ==========================================
-    // OVERLAY CLICK
-    // ==========================================
-
-    if (overlay) {
-
-        overlay.addEventListener(
-            "click",
-            closeSidebar
-        );
-
-    }
-
-
-    // ==========================================
-    // NAVIGATION CLICK
-    // ==========================================
-
-    const navLinks =
-        sidebar.querySelectorAll(
-            "a:not(.logout)"
-        );
-
-
-    navLinks.forEach(function (link) {
-
-        link.addEventListener(
-            "click",
-            function () {
-
-                closeSidebar();
-
-            }
-        );
-
+    if (overlay) overlay.addEventListener("click", closeSidebar);
+    sidebar.querySelectorAll("a:not(.logout)").forEach((link) => link.addEventListener("click", closeSidebar));
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeSidebar();
     });
-
-
-    // ==========================================
-    // CLOSE SIDEBAR
-    // ==========================================
-
-    function closeSidebar() {
-
-        sidebar.classList.remove(
-            "open"
-        );
-
-        if (overlay) {
-
-            overlay.classList.remove(
-                "active"
-            );
-
-        }
-
-    }
-
-
-    // ==========================================
-    // ESC KEY
-    // ==========================================
-
-    document.addEventListener(
-        "keydown",
-        function (event) {
-
-            if (event.key === "Escape") {
-
-                closeSidebar();
-
-            }
-
-        }
-    );
-
 });

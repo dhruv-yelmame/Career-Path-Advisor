@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const setText = (id, value) => window.AppUtils.setText(id, value ?? 0);
+    const { escapeHtml } = window.AppUtils;
 
     const container = document.getElementById("careerContainer");
     const emptyState = document.getElementById("emptyCareers");
@@ -384,9 +386,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             closeModal();
-            if (window.AppToast) {
-                window.AppToast.success(`Career Path "${payload.careerName}" saved successfully!`);
-            }
             await loadCareers();
 
         } catch (error) {
@@ -441,10 +440,6 @@ document.addEventListener("DOMContentLoaded", () => {
             updateStatistics();
             renderCareers();
 
-            if (window.AppToast) {
-                window.AppToast.success("Career path deleted successfully.");
-            }
-
         } catch (error) {
             console.error("Delete career path error:", error);
             if (window.AppToast) {
@@ -491,12 +486,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function setText(id, value) {
-        const element = document.getElementById(id);
-        if (element) {
-            element.textContent = value ?? 0;
-        }
-    }
 
     function showMessage(msg, type = "error") {
         const messageBox = document.getElementById("careerMessage");
@@ -520,17 +509,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!salary || salary === "-") return "-";
         let cleaned = String(salary)
             .replace(/[\uFFFD\u0080-\u009F]/g, "")
-            .replace(/\?{2,}/g, "₹")
-            .replace(/\?(\s*\d)/g, "₹$1")
+            .replace(/\?{2,}/g, "Ã¢â€šÂ¹")
+            .replace(/\?(\s*\d)/g, "Ã¢â€šÂ¹$1")
             .replace(/(\bLPA\b|\bannum\b|\byr\b)\s*\?/gi, "$1")
-            .replace(/\?+/g, "₹")
+            .replace(/\?+/g, "Ã¢â€šÂ¹")
             .trim();
         return cleaned || "-";
-    }
-
-    function escapeHtml(value) {
-        const div = document.createElement("div");
-        div.textContent = value ?? "";
-        return div.innerHTML;
     }
 });

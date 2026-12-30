@@ -4,6 +4,7 @@
  */
 
 document.addEventListener("DOMContentLoaded", function () {
+    const { getAuthHeaders, setText, escapeHtml } = window.AppUtils;
     "use strict";
 
     let allResources = [];
@@ -276,7 +277,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     <td>
                         <div class="resource-title-cell">
                             <strong>${escapeHtml(res.title || "Untitled")}</strong>
-                            <span>${escapeHtml(res.courseTrack || "")}${res.description ? " • " + escapeHtml(res.description) : ""}</span>
+                            <span>${escapeHtml(res.courseTrack || "")}${res.description ? " â€¢ " + escapeHtml(res.description) : ""}</span>
                         </div>
                     </td>
                     <td><span class="skill-tag" style="font-size: 12px;">${escapeHtml(res.category || "General")}</span></td>
@@ -541,7 +542,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 } else if (savedData && !id) {
                     allResources.unshift(savedData);
                 }
-                showToast(id ? "Learning resource updated successfully!" : "Learning resource created successfully!", "success");
                 closeResourceModal();
                 applyFiltersAndRender(false);
                 loadResourceStats();
@@ -608,7 +608,6 @@ document.addEventListener("DOMContentLoaded", function () {
             });
 
             if (res.ok) {
-                showToast("Resource deleted successfully", "success");
                 closeDeleteModal();
                 loadResources();
                 loadResourceStats();
@@ -627,44 +626,14 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==========================================
-    // HELPERS
-    // ==========================================
-    function getAuthHeaders() {
-        if (typeof window.authHeaders === "function") {
-            return window.authHeaders();
-        }
-
-        const token = localStorage.getItem("adminToken") || localStorage.getItem("token");
-        if (!token) return { "Accept": "application/json" };
-        return {
-            "Authorization": "Bearer " + token,
-            "Accept": "application/json"
-        };
-    }
 
     function showToast(msg, type = "info") {
+        if (type === "success") return;
         if (window.AppToast) {
-            if (type === "success") window.AppToast.success(msg);
-            else if (type === "error") window.AppToast.error(msg);
+            if (type === "error") window.AppToast.error(msg);
             else window.AppToast.info(msg);
         } else {
             alert(msg);
         }
     }
-
-    function setText(id, value) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = value ?? "";
-    }
-
-    function escapeHtml(str) {
-        if (!str) return "";
-        return String(str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
-    }
-
 });

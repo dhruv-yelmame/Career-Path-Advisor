@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const { formatCategory, setText, escapeHtml } = window.AppUtils;
 
     const params = new URLSearchParams(window.location.search);
     const resultId = params.get("resultId") || params.get("id");
@@ -180,15 +181,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // Clean industry compensation display, stripping any broken question marks or replacement characters
-        let rawSalary = result.salaryRange || recObj.salaryRange || "₹6,00,000 - ₹25,00,000 / annum ($75,000 - $160,000 / yr)";
+        let rawSalary = result.salaryRange || recObj.salaryRange || "â‚¹6,00,000 - â‚¹25,00,000 / annum ($75,000 - $160,000 / yr)";
         let cleanSalary = String(rawSalary)
             .replace(/[\uFFFD\u0080-\u009F]/g, "")
-            .replace(/\?{2,}/g, "₹")
-            .replace(/\?(\s*\d)/g, "₹$1")
+            .replace(/\?{2,}/g, "â‚¹")
+            .replace(/\?(\s*\d)/g, "â‚¹$1")
             .replace(/(\bLPA\b|\bannum\b|\byr\b)\s*\?/gi, "$1")
-            .replace(/\?+/g, "₹")
+            .replace(/\?+/g, "â‚¹")
             .trim();
-        setText("salaryRange", cleanSalary || "₹6,00,000 - ₹25,00,000 / annum");
+        setText("salaryRange", cleanSalary || "â‚¹6,00,000 - â‚¹25,00,000 / annum");
 
         const roadmapBtn = document.getElementById("viewRoadmapBtn");
         if (roadmapBtn && career) {
@@ -235,15 +236,6 @@ document.addEventListener("DOMContentLoaded", () => {
         setText("resultErrorMessage", msg || "We could not load the assessment result report.");
     }
 
-    function formatCategory(cat) {
-        if (!cat) return "";
-        return cat.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
-    }
-
-    function setText(id, text) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = text;
-    }
 
     function show(id) {
         const el = document.getElementById(id);
@@ -259,11 +251,5 @@ document.addEventListener("DOMContentLoaded", () => {
             el.hidden = true;
             el.style.display = "none";
         }
-    }
-
-    function escapeHtml(str) {
-        const div = document.createElement("div");
-        div.textContent = str ?? "";
-        return div.innerHTML;
     }
 });

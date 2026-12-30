@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", function () {
+    const { escapeHtml } = window.AppUtils;
     "use strict";
 
     const container = document.getElementById("questionsContainer");
@@ -360,10 +361,6 @@ document.addEventListener("DOMContentLoaded", function () {
             updateTotalQuestions();
             renderQuestions(false);
 
-            if (window.AppToast) {
-                window.AppToast.success(`${count} question${count === 1 ? '' : 's'} deleted successfully.`);
-            }
-
         } catch (error) {
             console.error("Batch delete questions error:", error);
             if (window.AppToast) {
@@ -436,9 +433,4 @@ document.addEventListener("DOMContentLoaded", function () {
         loading.style.display = show ? "block" : "none";
     }
 
-    function escapeHtml(value) {
-        const div = document.createElement("div");
-        div.textContent = value ?? "";
-        return div.innerHTML;
-    }
 });

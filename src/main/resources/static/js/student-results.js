@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const formatCategory = (cat) => window.AppUtils.formatCategory(cat) || "General";
+    const { escapeHtml } = window.AppUtils;
 
     const sidebar = document.getElementById("studentSidebar");
     const menuBtn = document.getElementById("studentMenuBtn");
@@ -303,14 +305,4 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    function formatCategory(cat) {
-        if (!cat) return "General";
-        return cat.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
-    }
-
-    function escapeHtml(str) {
-        const div = document.createElement("div");
-        div.textContent = str ?? "";
-        return div.innerHTML;
-    }
 });
